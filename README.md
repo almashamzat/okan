@@ -13,7 +13,7 @@ Community-owned consent for mental health data in Nigeria.
 
 ## Try it
 
-- **Online demo:** the demo runs the real engine in your browser with sample data. Nothing you type leaves your device.
+- **Online demo:** [okan-commons.vercel.app/demo](https://okan-commons.vercel.app/demo/). It runs the real engine in your browser with sample data. Nothing you type leaves your device.
 - **Run it yourself:**
 
 ```bash
