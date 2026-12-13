@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ọkàn Commons demo</title>
+<meta name="description" content="Try Ọkàn Commons: a consent tool for mental health data on WhatsApp and basic phones in English, Pidgin and Yorùbá, with a community approval desk and a public register.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0b0f26);--card:light-dark(#fff,#141a3a);--ink:light-dark(#151a33,#eef0fa);--soft:light-dark(#5a6080,#aeb4d4);--line:light-dark(#dfe2f0,#2a3163);--ind:#1d2a6e;--ind2:light-dark(#eceffa,#1b2250);--och:#e8a628;--ochd:light-dark(#8f5d00,#f2bd57);--ok:light-dark(#1f7a4d,#5fd39a);--no:light-dark(#b3261e,#ff8a80);--wait:light-dark(#8f5d00,#f2bd57)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(26px,3vw,34px)}h2{font-size:22px}h3{font-size:18px}
+p{margin:0 0 .8em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--och);outline-offset:2px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
+.side{background:var(--ind);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;font:700 20px "Familjen Grotesk",sans-serif;margin:0 6px 18px}
+.brand small{display:block;font:400 13px Figtree,sans-serif;opacity:.75}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:#dfe3fb;padding:11px 12px;border-radius:12px;font-weight:600;min-height:44px}
+.nav button svg{width:20px;height:20px;flex:none}
+.nav button[aria-current=page]{background:#ffffff1f;color:#fff}
+.nav button:hover{background:#ffffff14}
+.side .foot{margin-top:auto;font-size:13.5px;color:#c6cbef;padding:0 8px}
+.side .foot a{color:#fff}
+.main{padding:clamp(18px,3vw,36px);max-width:1200px;width:100%}
+.top{display:flex;gap:12px 20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+.top p{color:var(--soft);max-width:62ch;margin:0}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--ind2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.badge i{width:9px;height:9px;border-radius:50%;background:var(--och);display:block}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.btn.primary{background:var(--ind);border-color:var(--ind);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.no{background:none;border-color:var(--no);color:var(--no)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:700 28px "Familjen Grotesk",sans-serif}
+.stat span{font-size:14px;color:var(--soft)}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.chip.approved{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.chip.declined{background:color-mix(in srgb,var(--no) 14%,transparent);color:var(--no)}
+.chip.pending{background:color-mix(in srgb,var(--wait) 16%,transparent);color:var(--wait)}
+.chip.expired,.chip.closed{background:var(--ind2);color:var(--soft)}
+label{display:grid;gap:6px;font-weight:600;font-size:14.5px}
+input,select,textarea{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px;width:100%}
+textarea{min-height:76px;resize:vertical}
+.muted{color:var(--soft);font-size:14.5px}
+.err{color:var(--no);font-weight:600;font-size:14.5px;min-height:1.2em;margin:6px 0 0}
+[hidden]{display:none!important}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:4px;overflow-x:auto}
+ .brand{margin:0 8px 0 4px;font-size:17px}.brand small,.side .foot{display:none}
+ .nav{display:flex;gap:4px;flex:none}.nav button{width:auto;flex:none;white-space:nowrap;padding:8px 10px}.brand{flex:none}.nav button span{font-size:14px}
+ .grid2{grid-template-columns:minmax(0,1fr)}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){.brand>div{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#fff"/><path d="M17 26c-6-4-9-7-9-11a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4-3 7-9 11z" fill="#e8a628"/><path d="M12 15h10" stroke="#1d2a6e" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div>Ọkàn Commons<small>by Kiniso Limited</small></div>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <button data-view="phone" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span>Consent tool</span></button>
+      <button data-view="desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"/></svg><span>Approval desk</span></button>
+      <button data-view="register"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Public register</span></button>
+      <button data-view="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>About</span></button>
+    </nav>
+    <div class="foot">Open source under AGPL-3.0.<br><a href="https://github.com/almashamzat/okan">View the code on GitHub</a></div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="top">
+      <div>
+        <h1 id="title">Consent tool</h1>
+        <p id="lede">Loading…</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="badge" id="modeBadge"><i></i><span>Starting</span></span>
+        <button class="btn" id="resetBtn" hidden>Reset demo</button>
+      </div>
+    </div>
+
+    <!-- consent tool -->
+    <style>
+    .phoneWrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .phone{width:100%;max-width:370px;background:#10142f;border-radius:38px;padding:12px;box-shadow:0 20px 40px -24px #0b1030}
+    .screen{background:#ece5dd;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;height:min(640px,78vh);color:#111}
+    .wbar{background:#1d2a6e;color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;font-weight:600}
+    .wbar i{width:32px;height:32px;border-radius:50%;background:#e8a628;flex:none}
+    .wbar small{display:block;font-weight:400;font-size:12.5px;opacity:.8}
+    .log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+    .b{background:#fff;border-radius:12px 12px 12px 4px;padding:8px 11px;max-width:88%;white-space:pre-wrap;font-size:14.5px;line-height:1.45;box-shadow:0 1px 0 #0000001a}
+    .b.me{align-self:flex-end;background:#d4f1c6;border-radius:12px 12px 4px 12px}
+    .b strong{font-weight:700}
+    .quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+    .quick button{min-height:40px;min-width:44px;border:0;border-radius:999px;background:#fff;color:#1d2a6e;font-weight:700;padding:0 14px}
+    .compose{display:flex;gap:8px;padding:10px 12px 12px}
+    .compose input{border-radius:999px;background:#fff;color:#111;border:0}
+    .compose button{border:0;border-radius:50%;width:44px;height:44px;flex:none;background:#1d2a6e;color:#fff;font-weight:700}
+    .phone.basic{background:#2b2f36;border-radius:26px;max-width:300px}
+    .phone.basic .screen{background:#c9d6b8;font-family:ui-monospace,Menlo,Consolas,monospace;height:min(520px,70vh)}
+    .phone.basic .wbar{background:#3b4a2f}
+    .phone.basic .b{background:none;box-shadow:none;max-width:100%;padding:2px 0;font-size:13.5px;color:#1b2414}
+    .phone.basic .b.me{align-self:flex-start;color:#3b4a2f}
+    .phone.basic .b.me::before{content:"> "}
+    .phone.basic .quick button,.phone.basic .compose input{background:#e2ead6;border-radius:6px}
+    .phone.basic .compose button{border-radius:6px;background:#3b4a2f}
+    .people{display:grid;gap:8px}
+    .person{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:56px}
+    .person[aria-pressed=true]{border-color:var(--ind);box-shadow:0 0 0 2px var(--ind) inset}
+    .person .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ind2);font-weight:700}
+    .person small{display:block;color:var(--soft)}
+    .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+    .seg button{border:0;background:var(--card);padding:0 14px;min-height:42px;font-weight:600}
+    .seg button[aria-pressed=true]{background:var(--ind);color:#fff}
+    .tips{margin:0;padding-left:20px}.tips li{margin-bottom:6px}
+    </style>
+    <section id="v-phone">
+      <div class="grid2">
+        <div class="phoneWrap">
+          <div class="seg" role="group" aria-label="Phone type">
+            <button data-skin="whatsapp" aria-pressed="true">WhatsApp</button>
+            <button data-skin="basic" aria-pressed="false">Basic phone (USSD)</button>
+          </div>
+          <div class="phone" id="phone">
+            <div class="screen">
+              <div class="wbar"><i></i><div id="wtitle">Ọkàn Commons<small>Consent line</small></div></div>
+              <div class="log" id="log" aria-live="polite"></div>
+              <div class="quick" id="quick"></div>
+              <form class="compose" id="compose">
+                <input id="msgIn" autocomplete="off" placeholder="Type a reply" aria-label="Message">
+                <button aria-label="Send">➤</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;gap:18px">
+          <div class="card">
+            <h2>Whose phone is this?</h2>
+            <p class="muted">Each sample person has their own receipts. Switch between them to see that one person can never see or withdraw another's.</p>
+            <div class="people" id="people"></div>
+          </div>
+          <div class="card">
+            <h2>Things to try</h2>
+            <ol class="tips">
+              <li>Tap <b>1</b> for English, <b>2</b> for Pidgin or <b>3</b> for Yorùbá.</li>
+              <li>Open the requests. Only what the panel approved shows up: the advertising request was declined, and the clinic request is still waiting.</li>
+              <li>Agree to one and keep the receipt code. Then send <b>WITHDRAW</b> and the code.</li>
+              <li>Go to the <a href="#desk" data-go="desk">approval desk</a>, finish the vote on the clinic request, and come back: it appears here.</li>
+              <li>Check the <a href="#register" data-go="register">public register</a>: counts change, but no one is named.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- approval desk -->
+    <style>
+    .reqs{display:grid;gap:16px}
+    .req .head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+    .req dl{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:4px 14px;margin:10px 0;font-size:15px}
+    .req dt{color:var(--soft);font-weight:600}.req dd{margin:0}
+    .votes{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+    .votes li{font-size:14.5px;border-left:3px solid var(--line);padding-left:10px}
+    .votes li.approve{border-color:var(--ok)}.votes li.decline{border-color:var(--no)}
+    .meter{height:8px;background:var(--ind2);border-radius:99px;overflow:hidden;margin:6px 0}
+    .meter i{display:block;height:100%;background:var(--och)}
+    .voteForm{display:grid;gap:10px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+    .voteForm .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .newReq{display:grid;gap:12px}
+    .newReq .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+    @media(max-width:600px){.req dl{grid-template-columns:minmax(0,1fr)}.req dt{margin-top:6px}.voteForm .row,.newReq .row{grid-template-columns:minmax(0,1fr)}}
+    </style>
+    <section id="v-desk" hidden>
+      <div class="card" id="tokenCard" hidden style="margin-bottom:18px">
+        <h2>Sign in to the desk</h2>
+        <p class="muted">Enter your panel or admin token. It stays in this browser tab only.</p>
+        <form id="tokenForm" class="actions"><input id="tokenIn" type="password" style="max-width:320px" aria-label="Token"><button class="btn primary">Continue</button></form>
+      </div>
+      <div class="stats" id="deskStats"></div>
+      <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,340px)">
+        <div class="reqs" id="reqs"></div>
+        <div style="display:grid;gap:18px;position:sticky;top:20px">
+          <div class="card" id="actingCard">
+            <h2>Acting as</h2>
+            <label for="actAs">Panel member (sample)<select id="actAs"></select></label>
+            <p class="muted" id="rulesText" style="margin-top:10px"></p>
+          </div>
+          <div class="card">
+            <h2>New request</h2>
+            <form class="newReq" id="newReq">
+              <label for="nr-who">Who is asking<input id="nr-who" required></label>
+              <label for="nr-title">Title<input id="nr-title" required></label>
+              <label for="nr-why">Why they want it<textarea id="nr-why" required></textarea></label>
+              <label for="nr-data">Exactly what data<textarea id="nr-data" required></textarea></label>
+              <label for="nr-access">Who will see it<input id="nr-access"></label>
+              <label for="nr-benefit">What the community gets back<textarea id="nr-benefit"></textarea></label>
+              <label for="nr-months">How many months<input id="nr-months" type="number" min="1" max="24" value="12"></label>
+              <button class="btn primary">Send to the panel</button>
+              <p class="err" id="nrErr"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- register -->
+    <style>
+    .regRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:20px}
+    .counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .counts div{background:var(--ind2);border-radius:12px;padding:10px 12px}
+    .counts b{display:block;font:700 22px "Familjen Grotesk",sans-serif}
+    .counts span{font-size:13.5px;color:var(--soft)}
+    @media(max-width:700px){.regRow{grid-template-columns:minmax(0,1fr)}}
+    </style>
+    <section id="v-register" hidden>
+      <div class="stats" id="regStats"></div>
+      <div class="actions" style="margin-bottom:16px"><button class="btn" id="copyJson">Copy register as JSON</button><span class="muted" id="copyMsg" aria-live="polite"></span></div>
+      <div class="reqs" id="regList"></div>
+    </section>
+
+    <!-- about -->
+    <section id="v-about" hidden>
+      <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+        <div class="card">
+          <h2>What Ọkàn Commons is</h2>
+          <p>Ọkàn Commons gives people in Nigerian communities a say over how their mental health data is used, and gives the community a say over who gets to ask.</p>
+          <p><b>The consent tool</b> runs on WhatsApp and on basic phones through USSD, in English, Pidgin and Yorùbá. It explains each request in plain words, lets people agree or say no, gives a receipt, and lets them withdraw at any time. Phone numbers are never stored, only a keyed reference.</p>
+          <p><b>The approval desk</b> is a panel of young people, people with lived experience and community health workers. Nothing reaches people until the panel approves it, every role must vote, declines need a reason, and a split vote is a no.</p>
+          <p><b>The public register</b> shows every request and decision, with reasons and conditions, and anonymous counts of who agreed and withdrew.</p>
+        </div>
+        <div class="card">
+          <h2>About this demo</h2>
+          <p id="aboutMode"></p>
+          <p>All people, organisations and requests here are samples. The Pidgin and Yorùbá text is a first draft waiting for review by native speakers from the community.</p>
+          <p>Built by Kiniso Limited. Code under AGPL-3.0, guides under CC BY 4.0.</p>
+          <div class="actions">
+            <a class="btn primary" style="display:inline-flex;align-items:center;text-decoration:none" href="https://github.com/almashamzat/okan">Code on GitHub</a>
+            <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="https://github.com/almashamzat/okan/tree/main/docs">Governance and privacy docs</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

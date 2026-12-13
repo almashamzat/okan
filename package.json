@@ -1,0 +1,17 @@
+{
+  "name": "okan-commons",
+  "version": "0.1.0",
+  "description": "Community-owned consent for mental health data: a WhatsApp and basic-phone consent tool in English, Pidgin and Yorùbá, plus a community approval desk and public register.",
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "author": "Kiniso Limited",
+  "homepage": "https://github.com/almashamzat/okan",
+  "repository": { "type": "git", "url": "https://github.com/almashamzat/okan.git" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": ["consent", "data governance", "mental health", "whatsapp", "ussd", "nigeria", "yoruba", "pidgin", "digital public good"]
+}
